@@ -24,3 +24,8 @@ jobs:
           grep -q "<version>" resources/META-INF/plugin.xml && echo "Version OK"
       - name: Check changelog
         run: test -f CHANGELOG.md && echo "CHANGELOG present"
+      - name: Test pure logic
+        run: |
+          mkdir -p out-test
+          javac -Xlint:all -d out-test src/PTAnimation.java src/PTAnimationSpeed.java test/PTAnimationTest.java
+          java -cp out-test PTAnimationTest

@@ -30,19 +30,25 @@ public class PTProgressBarConfigurable implements Configurable {
     public boolean isModified() {
         if (mySettingsComponent == null) return false;
         PTProgressBarSettingsState settings = PTProgressBarSettingsState.getInstance();
-        return mySettingsComponent.getChosenCharacter() != settings.getSelectedCharacter();
+        return mySettingsComponent.getChosenCharacter() != settings.getSelectedCharacter()
+                || mySettingsComponent.getIconScalePercent() != settings.getIconScalePercent()
+                || mySettingsComponent.getAnimationSpeed() != settings.getAnimationSpeed();
     }
 
     @Override
     public void apply() {
         PTProgressBarSettingsState settings = PTProgressBarSettingsState.getInstance();
         settings.setSelectedCharacter(mySettingsComponent.getChosenCharacter());
+        settings.setIconScalePercent(mySettingsComponent.getIconScalePercent());
+        settings.setAnimationSpeed(mySettingsComponent.getAnimationSpeed());
     }
 
     @Override
     public void reset() {
         PTProgressBarSettingsState settings = PTProgressBarSettingsState.getInstance();
         mySettingsComponent.setChosenCharacter(settings.getSelectedCharacter());
+        mySettingsComponent.setIconScalePercent(settings.getIconScalePercent());
+        mySettingsComponent.setAnimationSpeed(settings.getAnimationSpeed());
     }
 
     @Override

@@ -34,7 +34,9 @@ public class ProgressBarUi extends BasicProgressBarUI {
 
     @Override
     public Dimension getPreferredSize(JComponent c) {
-        return new Dimension(super.getPreferredSize(c).width, JBUIScale.scale(20));
+        int height = PTAnimation.barHeight(
+                JBUIScale.scale(20), JBUIScale.scale(16), JBUIScale.scale(4), iconScalePercent());
+        return new Dimension(super.getPreferredSize(c).width, height);
     }
 
     @Override
@@ -48,6 +50,7 @@ public class ProgressBarUi extends BasicProgressBarUI {
     private volatile int offset = 0;
     private volatile int offset2 = 0;
     private volatile int velocity = 1;
+    private volatile int tick = 0;
 
     @Override
     protected void paintIndeterminate(Graphics g2d, JComponent c) {
@@ -77,15 +80,13 @@ public class ProgressBarUi extends BasicProgressBarUI {
         final float R2 = JBUIScale.scale(9);
         final Area containingRoundRect = new Area(new RoundRectangle2D.Float(1f, 1f, w - 2f, h - 2f, R, R));
         g.fill(containingRoundRect);
-        offset = (offset + 1) % getPeriodLength();
-        offset2 += velocity;
-        if (offset2 <= 2) {
-            offset2 = 2;
-            velocity = 1;
-        } else if (offset2 >= w - JBUIScale.scale(15)) {
-            offset2 = w - JBUIScale.scale(15);
-            velocity = -1;
-        }
+        final int iconPercent = iconScalePercent();
+        final int minOffset = 2;
+        final int maxOffset = Math.max(minOffset, w - JBUIScale.scale(15));
+        final int step = PTAnimation.advance(tick++, animationSpeed());
+        offset = (offset + step) % getPeriodLength();
+        offset2 = PTAnimation.nextOffset2(offset2, velocity, step, minOffset, maxOffset);
+        velocity = PTAnimation.nextVelocity(offset2, velocity, minOffset, maxOffset);
         Area area = new Area(new Rectangle2D.Float(0, 0, w, h));
         area.subtract(new Area(new RoundRectangle2D.Float(1f, 1f, w - 2f, h - 2f, R, R)));
         if (c.isOpaque()) {
@@ -106,7 +107,10 @@ public class ProgressBarUi extends BasicProgressBarUI {
         }
 
         try {
-            scaledIcon.paintIcon(progressBar, g, offset2 - JBUIScale.scale(3), -JBUIScale.scale(-2));
+            final int iconBase = JBUIScale.scale(16);
+            final int iconTop = PTAnimation.centeredTop(h, iconBase, iconPercent);
+            final int iconLeft = offset2 - JBUIScale.scale(3) + PTAnimation.centerShift(iconBase, iconPercent);
+            paintIcon(g, scaledIcon, progressBar, iconLeft, iconTop, iconPercent);
         } catch (Exception ignored) {}
 
         g.draw(new RoundRectangle2D.Float(1f, 1f, w - 2f - 1f, h - 2f - 1f, R, R));
@@ -171,14 +175,19 @@ public class ProgressBarUi extends BasicProgressBarUI {
 
         // Guard icon painting with character selection + missing-resource safety
         try {
+            final int iconPercent = iconScalePercent();
+            final int iconBase = JBUIScale.scale(16);
+            final int iconTop = PTAnimation.centeredTop(h, iconBase, iconPercent);
+            final int pikaLeft = amountFull - JBUIScale.scale(1) + PTAnimation.endShift(iconBase, iconPercent);
+            final int trainerLeft = amountFull - JBUIScale.scale(-13) + PTAnimation.endShift(iconBase, iconPercent);
             PTCharacter selected = PTProgressBarSettingsState.getInstance().getSelectedCharacter();
             if (selected == PTCharacter.PIKACHU) {
-                Icons.PIKACHU.paintIcon(progressBar, g2, amountFull - JBUIScale.scale(1), -JBUIScale.scale(-1));
+                paintIcon(g2, Icons.PIKACHU, progressBar, pikaLeft, iconTop, iconPercent);
             } else if (selected == PTCharacter.WALKING_TRAINER) {
-                Icons.WTRAINER.paintIcon(progressBar, g2, amountFull - JBUIScale.scale(-13), -JBUIScale.scale(-1));
+                paintIcon(g2, Icons.WTRAINER, progressBar, trainerLeft, iconTop, iconPercent);
             } else {
-                Icons.WTRAINER.paintIcon(progressBar, g2, amountFull - JBUIScale.scale(-13), -JBUIScale.scale(-1));
-                Icons.PIKACHU.paintIcon(progressBar, g2, amountFull - JBUIScale.scale(1), -JBUIScale.scale(-1));
+                paintIcon(g2, Icons.WTRAINER, progressBar, trainerLeft, iconTop, iconPercent);
+                paintIcon(g2, Icons.PIKACHU, progressBar, pikaLeft, iconTop, iconPercent);
             }
         } catch (Exception ignored) {}
         g2.translate(0, -(c.getHeight() - h) / 2);
@@ -233,6 +242,38 @@ public class ProgressBarUi extends BasicProgressBarUI {
 
     private int getPeriodLength() {
         return JBUIScale.scale(16);
+    }
+
+    private static void paintIcon(Graphics2D g, Icon icon, JComponent c, int x, int y, int percent) {
+        float factor = PTAnimation.scaleFactor(percent);
+        if (factor == 1f) {
+            icon.paintIcon(c, g, x, y);
+            return;
+        }
+        Graphics2D scaled = (Graphics2D) g.create();
+        try {
+            scaled.translate(x, y);
+            scaled.scale(factor, factor);
+            icon.paintIcon(c, scaled, 0, 0);
+        } finally {
+            scaled.dispose();
+        }
+    }
+
+    private static int iconScalePercent() {
+        try {
+            return PTProgressBarSettingsState.getInstance().getIconScalePercent();
+        } catch (Exception ignored) {
+            return PTAnimation.DEFAULT_ICON_PERCENT;
+        }
+    }
+
+    private static PTAnimationSpeed animationSpeed() {
+        try {
+            return PTProgressBarSettingsState.getInstance().getAnimationSpeed();
+        } catch (Exception ignored) {
+            return PTAnimationSpeed.NORMAL;
+        }
     }
 
     private static boolean isEven(int value) {
