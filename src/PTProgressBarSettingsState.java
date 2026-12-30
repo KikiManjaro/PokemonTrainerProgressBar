@@ -13,6 +13,24 @@ import org.jetbrains.annotations.Nullable;
 public class PTProgressBarSettingsState implements PersistentStateComponent<PTProgressBarSettingsState> {
 
     public String selectedCharacterName = PTCharacter.TRAINER.name();
+    public int iconScalePercent = PTAnimation.DEFAULT_ICON_PERCENT;
+    public String animationSpeedName = PTAnimationSpeed.NORMAL.name();
+
+    public int getIconScalePercent() {
+        return PTAnimation.clampIconPercent(iconScalePercent);
+    }
+
+    public void setIconScalePercent(int percent) {
+        this.iconScalePercent = PTAnimation.clampIconPercent(percent);
+    }
+
+    public PTAnimationSpeed getAnimationSpeed() {
+        return PTAnimationSpeed.fromName(animationSpeedName);
+    }
+
+    public void setAnimationSpeed(PTAnimationSpeed speed) {
+        this.animationSpeedName = (speed == null ? PTAnimationSpeed.NORMAL : speed).name();
+    }
 
     public PTCharacter getSelectedCharacter() {
         try {

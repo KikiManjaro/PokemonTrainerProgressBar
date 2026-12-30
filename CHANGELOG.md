@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Icon size setting (50% to 150%) for the trainer and Pikachu sprites, with the bar height following the icon
+- Indeterminate animation speed setting (Slow, Normal, Fast)
+- Pure layout and motion helpers `PTAnimation` and `PTAnimationSpeed`, covered by a javac-runnable test (`test/PTAnimationTest.java`)
+
 ## [1.7] - 2023-12-xx
 ### Changed
 - Support IntelliJ 2023.3 and later (#1.7)

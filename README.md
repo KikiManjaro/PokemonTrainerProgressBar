@@ -49,6 +49,16 @@ Requires any IntelliJ-platform IDE with platform module `com.intellij.modules.pl
 
 Assets are in `resources/` (`Trainer.gif`, `Pikachu.gif`, `WalkingTrainer.gif` and `@2x` HiDPI variants).
 
+## Settings
+
+Open `Settings > Tools > Pokemon Trainer Progress Bar` to adjust:
+
+- **Trainer**: Trainer, Walking Trainer or Pikachu.
+- **Icon size**: from 50% to 150% of the original sprite. The bar height follows the icon size so a large sprite is not clipped and a small one stays centered.
+- **Indeterminate animation speed**: Slow (every second frame), Normal (original speed) or Fast (double step).
+
+Settings are stored per IDE in `PokemonTrainerProgressBarSettings.xml`.
+
 ## Development
 
 ### Prerequisites
